@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CanSat Ground Control Station</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet"
+     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>🛰 CanSat Ground Control Station</h1>
+
+    <p>Real-Time Telemetry Monitoring & Mission Operations</p>
+
+</header>
+
+
+<!-- ===========================
+TOP CONTROL BAR
+=========================== -->
+
+<nav class="top-bar">
+
+<button id="startBtn">▶ Start</button>
+
+<button id="stopBtn">■ Stop</button>
+
+<button id="csvBtn">📄 Export CSV</button>
+
+<button id="graphBtn">📈 Export Graph</button>
+
+<button id="syncBtn">🕒 Sync Time</button>
+
+<button id="resetBtn">🔄 Reset Packet</button>
+
+</nav>
+
+
+<!-- ===========================
+STATUS BAR
+=========================== -->
+
+<section class="status-bar">
+
+<div>
+
+Mission Status
+
+<br>
+
+<span id="missionState">
+
+🟢 READY
+
+</span>
+
+</div>
+
+<div>
+
+Mission Time
+
+<br>
+
+<span id="timer">
+
+00:00:00
+
+</span>
+
+</div>
+
+<div>
+
+Packets
+
+<br>
+
+<span id="packet">
+
+0
+
+</span>
+
+</div>
+
+</section>
+
+
+
+<!-- ===========================
+MAIN GRID
+=========================== -->
+
+<main class="dashboard">
+
+
+<section class="panel">
+
+<h2>📡 Telemetry</h2>
+
+<div class="card">
+
+    <div class="card-header">
+
+        <h3>🔋 Battery</h3>
+
+        <span id="battery">100%</span>
+
+    </div>
+
+    <div class="progress">
+
+        <div id="batteryBar" class="progress-fill"></div>
+
+    </div>
+
+</div>
+
+
+<div class="card">
+
+<div class="card-header">
+
+<h3>📏 Altitude</h3>
+
+<span id="altitude">
+
+0 m
+
+</span>
+
+</div>
+
+<div id="altitudeStatus">
+
+▲ Increasing
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<div class="card-header">
+
+<h3>🌡 Temperature</h3>
+
+<span id="temperature">
+
+25°C
+
+</span>
+
+</div>
+
+<div id="tempStatus">
+
+Normal
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Pressure</h3>
+
+<span id="pressure">
+
+1013 hPa
+
+</span>
+
+</div>
+
+
+<div class="card">
+
+<h3>GPS</h3>
+
+<span id="gps">
+
+26.8467 , 80.9462
+
+</span>
+
+</div>
+
+</section>
+<section class="panel mission-panel">
+
+    <h2>🚀 Mission Control</h2>
+
+    <div class="mission-card">
+
+        <span>Mission Phase</span>
+        <h3 id="phaseText">READY</h3>
+
+    </div>
+
+    <div class="mission-card">
+
+        <span>Next Event</span>
+        <h3 id="nextEvent">Launch</h3>
+
+    </div>
+
+    <div class="mission-card">
+
+        <span>Mission Progress</span>
+
+        <div class="progress-bar">
+
+            <div id="missionProgress"></div>
+
+        </div>
+
+    </div>
+
+    <div class="mission-card">
+
+        <span>Mission Events</span>
+
+        <ul id="missionEvents">
+
+            <li id="eventLaunch">⬜ Launch</li>
+            <li id="eventAscent">⬜ Ascent</li>
+            <li id="eventSeparation">⬜ Separation</li>
+            <li id="eventDescent">⬜ Descent</li>
+            <li id="eventLanding">⬜ Landing</li>
+
+        </ul>
+
+    </div>
+
+    <div class="mission-card">
+
+        <span>Last Command</span>
+
+        <h3 id="commandStatus">NONE</h3>
+
+    </div>
+
+    <div class="button-group">
+
+        <button id="separateBtn">
+            🚀 Manual Separation
+        </button>
+
+        <button id="parachuteBtn">
+            🪂 Emergency Parachute
+        </button>
+
+        <button id="abortBtn">
+            ⛔ Abort Mission
+        </button>
+
+    </div>
+
+</section>
+
+
+<section class="panel">
+
+<h2>⚠ Error Code</h2>
+
+<div id="errorCode">
+
+0000
+
+</div>
+
+<p id="errorMessage">
+
+All Systems Normal
+
+</p>
+
+</section>
+
+</main>
+
+<section class="graphs">
+
+    <div class="graph-card">
+        <h3>📈 Altitude</h3>
+        <canvas id="altitudeChart"></canvas>
+    </div>
+
+    <div class="graph-card">
+        <h3>🔋 Battery</h3>
+        <canvas id="batteryChart"></canvas>
+    </div>
+
+    <div class="graph-card">
+        <h3>🌡 Temperature</h3>
+        <canvas id="temperatureChart"></canvas>
+    </div>
+
+    <div class="graph-card">
+        <h3>🌬 Pressure</h3>
+        <canvas id="pressureChart"></canvas>
+    </div>
+
+</section>
+
+
+
+<section class="map">
+
+<h2>🗺 Live GPS Tracking</h2>
+
+<div id="map"></div>
+
+</section>
+
+
+
+
+
+<section class="orientation">
+
+<h2>🧭 Orientation</h2>
+
+<div class="placeholder">
+
+Roll • Pitch • Yaw
+
+</div>
+
+</section>
+
+
+
+
+<section class="camera">
+
+<h2>📹 Camera Feed</h2>
+
+<div class="placeholder">
+
+Live Camera
+
+</div>
+
+</section>
+
+
+
+
+<section class="log">
+
+<h2>📜 Mission Log</h2>
+
+<textarea id="missionLog" readonly>
+
+Mission Ready...
+
+</textarea>
+
+</section>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+
+</html>
